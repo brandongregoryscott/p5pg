@@ -1,0 +1,15 @@
+services:
+    - type: web
+      name: p5pg
+
+      autoDeploy: true
+      branch: main
+      buildCommand: npm ci && npm run build
+      runtime: static
+      staticPublishPath: dist
+      domains:
+          - p5pg.brandonscott.me
+      routes:
+          - type: rewrite
+            source: /*
+            destination: /index.html
