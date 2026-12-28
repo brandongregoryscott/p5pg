@@ -1,4 +1,4 @@
-type ShortcutKey = "." | "'" | "b" | "enter" | "j" | "k" | "s";
+type ShortcutKey = "." | "'" | "b" | "enter" | "j" | "p" | "s";
 
 type ModifierState = {
     ctrlKey: boolean;
@@ -15,7 +15,7 @@ class Shortcuts {
         "b",
         "enter",
         "j",
-        "k",
+        "p",
         "s",
     ];
 
