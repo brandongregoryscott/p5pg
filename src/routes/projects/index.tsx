@@ -86,7 +86,7 @@ function ProjectsPage() {
 
     const handleDataChange = () => router.invalidate();
 
-    useKeyboardShortcuts({ k: handleOpenPalette });
+    useKeyboardShortcuts({ p: handleOpenPalette });
 
     const commands: Command[] = [
         {
@@ -146,7 +146,7 @@ function ProjectsPage() {
                     <HeaderButton onClick={handleOpenPalette}>
                         Commands
                         <chakra.span fontSize="xs" opacity={0.75}>
-                            {Shortcuts.getLabel("k")}
+                            {Shortcuts.getLabel("p")}
                         </chakra.span>
                     </HeaderButton>
                     <Button

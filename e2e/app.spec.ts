@@ -248,12 +248,50 @@ test("renames and deletes a sketch from the more menu", async ({ page }) => {
 test("opens a sketch from the command palette", async ({ page }) => {
     await page.goto("/projects");
     await expect(page.getByRole("link", { name: "Drawing App" })).toBeVisible();
-    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.press("ControlOrMeta+p");
     await page.getByRole("combobox").fill("flock");
     await page.keyboard.press("Enter");
     await expect(
         page.getByRole("heading", { name: "Flocking Simulation" })
     ).toBeVisible();
+});
+
+test("leaves the editor its Ctrl+K chords", async ({ page }) => {
+    // Monaco reads the user agent, which is Windows, and the app the platform.
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, "platform", { value: "Win32" });
+    });
+    await openSketch(page, "Particle System");
+    const folded = page.locator(".monaco-editor .inline-folded");
+    const consoleButton = page.getByRole("button", {
+        exact: true,
+        name: "Console",
+    });
+    const consolePressed = await consoleButton.getAttribute("aria-pressed");
+    expect(consolePressed).not.toBeNull();
+    await editor(page).click();
+
+    await page.keyboard.press("Control+K");
+    await page.keyboard.press("Control+0");
+    await expect(folded).not.toHaveCount(0);
+
+    // Ctrl+J alone toggles the console, but not as the end of a chord.
+    await page.keyboard.press("Control+K");
+    await page.keyboard.press("Control+J");
+    await expect(folded).toHaveCount(0);
+    await expect(consoleButton).toHaveAttribute(
+        "aria-pressed",
+        String(consolePressed)
+    );
+
+    await page.keyboard.press("Control+J");
+    await expect(consoleButton).not.toHaveAttribute(
+        "aria-pressed",
+        String(consolePressed)
+    );
+
+    await page.keyboard.press("Control+P");
+    await expect(page.getByRole("combobox")).toBeVisible();
 });
 
 test("stays usable while a sketch floods the console", async ({ page }) => {

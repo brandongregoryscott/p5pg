@@ -118,7 +118,7 @@ function EditorPage(props: EditorPageProps) {
         enter: handleRestart,
         escape: showCode,
         j: toggleConsole,
-        k: handleOpenPalette,
+        p: handleOpenPalette,
         // Edits save themselves; this only skips the wait.
         s: () => {
             void Autosave.flush();
