@@ -2,6 +2,13 @@ import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
 const config = defineConfig({
     globalCss: {
+        // Monaco places its tooltips by the window but renders them in the
+        // editor, where the split pane cuts them off and squeezes them until
+        // they wrap over the button they describe. Monaco's own styles are
+        // unlayered, so only !important beats them from here.
+        ".context-view:has(> .workbench-hover-container)": {
+            position: "fixed !important",
+        },
         body: { fontSize: "sm" },
         html: {
             "--focus-border": "colors.accent.solid",
