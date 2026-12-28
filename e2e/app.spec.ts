@@ -165,6 +165,24 @@ test("goes to the line of a type error from canvas only", async ({ page }) => {
     ).toBeFocused();
 });
 
+test("closes the editor's search with the mouse", async ({ page }) => {
+    await openSketch(page, "Particle System");
+    await editor(page).click();
+    await page.keyboard.press("Control+F");
+
+    const search = page.locator(".monaco-editor .find-widget");
+    const close = search.getByRole("button", { name: /^Close/ });
+    await expect(search).toHaveClass(/visible/);
+    await close.hover();
+
+    const tooltip = page.locator(".workbench-hover");
+    await expect(tooltip).toContainText("Close");
+    // The split pane must not cut the tooltip off or push it over the button.
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+    await close.click({ timeout: 2000 });
+    await expect(search).not.toHaveClass(/visible/);
+});
+
 test("keeps showing an error thrown while the sketch loads", async ({
     page,
 }) => {
