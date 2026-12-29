@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.app.json",
+    "compilerOptions": {
+        "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.demos.tsbuildinfo",
+        // p5 calls setup and draw, so nothing in a sketch uses them.
+        "noUnusedLocals": false
+    },
+    "include": ["src/demos", "src/generated/p5-globals.d.ts"],
+    "exclude": []
+}
