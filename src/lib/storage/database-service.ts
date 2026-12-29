@@ -3,12 +3,14 @@ import { db } from "@/lib/storage/database";
 import { Utils } from "@/lib/utils";
 
 type SeedDemo = {
-    files: Array<{
-        content: string;
-        isEntry?: boolean;
-        name: string;
-    }>;
+    files: SeedDemoFile[];
     id: string;
+    name: string;
+};
+
+type SeedDemoFile = {
+    content: string;
+    isEntry?: boolean;
     name: string;
 };
 
@@ -129,5 +131,5 @@ class DatabaseService {
     }
 }
 
-export type { DatabaseSnapshot, SeedDemo };
+export type { DatabaseSnapshot, SeedDemo, SeedDemoFile };
 export { DatabaseService };

@@ -26,6 +26,15 @@ Open [localhost:5173](http://localhost:5173).
 
 The browser tests (`npm run test:e2e`) need Chromium, which you can install with `npx playwright install chromium`.
 
+### Adding a demo
+
+Demos are ordinary sketches in `src/demos`:
+
+1. Add `src/demos/<id>-sketch.ts`. It can import shared helpers from the same folder, such as `./range`.
+2. List it in `DEMO_PROJECTS` in `src/lib/seed.ts`.
+
+The sketch and every file it imports become the files of the demo project. Keep the folder flat, because sketch projects have no subfolders.
+
 ## Issues
 
 If you find a bug, feel free to [open up an issue](https://github.com/brandongregoryscott/p5pg/issues/new) and try to describe it in detail with reproduction steps if possible.

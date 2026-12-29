@@ -455,6 +455,15 @@ const CONFIG = defineConfig([
         },
     },
     {
+        // Sample code for people to read, so it uses the usual export style and
+        // keeps options like x1, y1, x2, y2 in their natural order.
+        files: ["src/demos/**/*.ts"],
+        rules: {
+            "collation/no-inline-export": "off",
+            "perfectionist/sort-objects": "off",
+        },
+    },
+    {
         files: ["package.json"],
         plugins: {
             "package-json": packageJsonPlugin,

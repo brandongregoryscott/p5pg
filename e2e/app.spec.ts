@@ -29,7 +29,7 @@ test("creates a sketch, forks it with a note and edits the note", async ({
     await page.goto("/");
     await expect(page).toHaveURL(/\/projects$/);
     await expect(
-        page.getByRole("link", { name: "Bouncing Ball" })
+        page.getByRole("link", { name: "Noisy Waveform" })
     ).toBeVisible();
 
     await page.getByRole("button", { name: "New sketch" }).click();
@@ -57,19 +57,19 @@ test("creates a sketch, forks it with a note and edits the note", async ({
 });
 
 test("loads the right code when moving between sketches", async ({ page }) => {
-    await openSketch(page, "Bouncing Ball");
-    await expect(editor(page)).toContainText("Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
+    await expect(editor(page)).toContainText("noisyWaveformSketch");
 
     await page.goBack();
-    await page.getByRole("link", { name: "Particle System" }).click();
-    await expect(editor(page)).toContainText("Particle System");
-    await expect(editor(page)).not.toContainText("Bouncing Ball");
+    await page.getByRole("link", { name: "Grid pattern" }).click();
+    await expect(editor(page)).toContainText("gridPatternSketch");
+    await expect(editor(page)).not.toContainText("noisyWaveformSketch");
 });
 
 test("keeps each version's code when switching between them", async ({
     page,
 }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     await page.getByRole("button", { name: "Fork v1" }).click();
     await page.getByRole("button", { name: "Create v2" }).click();
     await expect(page).toHaveURL(/\/v2$/);
@@ -79,36 +79,38 @@ test("keeps each version's code when switching between them", async ({
 
     await versions(page).getByRole("button", { name: /^v1/ }).click();
     await expect(page).toHaveURL(/\/v1$/);
-    await expect(editor(page)).toContainText("Bouncing Ball");
+    await expect(editor(page)).toContainText("noisyWaveformSketch");
 
     await versions(page).getByRole("button", { name: /^v2/ }).click();
     await expect(page).toHaveURL(/\/v2$/);
     await expect(editor(page)).toContainText("only in v2");
-    await expect(editor(page)).not.toContainText("Bouncing Ball");
+    await expect(editor(page)).not.toContainText("noisyWaveformSketch");
 
     await versions(page).getByRole("button", { name: /^v1/ }).click();
     await expect(page).toHaveURL(/\/v1$/);
-    await expect(editor(page)).toContainText("Bouncing Ball");
+    await expect(editor(page)).toContainText("noisyWaveformSketch");
     await expect(editor(page)).not.toContainText("only in v2");
 });
 
 test("keeps an edit made just before leaving", async ({ page }) => {
-    await openSketch(page, "Drawing App");
+    await openSketch(page, "Noisy Waveform");
     await editor(page).click();
     await page.keyboard.press("End");
     await page.keyboard.type("\n// last-second edit\n");
     await page.getByRole("link", { name: "Home" }).click();
 
     // The edit also makes it the most recent sketch.
-    await expect(page.getByRole("link").first()).toContainText("Drawing App");
-    await page.getByRole("link", { name: "Drawing App" }).click();
+    await expect(page.getByRole("link").first()).toContainText(
+        "Noisy Waveform"
+    );
+    await page.getByRole("link", { name: "Noisy Waveform" }).click();
     await expect(editor(page)).toContainText("last-second edit");
 });
 
 test("canvas only hides everything else without moving or restarting", async ({
     page,
 }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     const canvasOnly = page.getByRole("button", { name: "Canvas only" });
     const before = await canvasOnly.boundingBox();
     const documentId = () =>
@@ -133,7 +135,7 @@ test("canvas only hides everything else without moving or restarting", async ({
 test("shows a grid over the sketch, including in canvas only", async ({
     page,
 }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     const grid = page.getByTestId("canvas-grid");
     await expect(grid).toHaveCount(0);
 
@@ -152,7 +154,16 @@ test("shows a grid over the sketch, including in canvas only", async ({
 });
 
 test("pauses and resumes the sketch", async ({ page }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
+    // The demos draw once, so this needs a sketch that keeps going.
+    await replaceCode(
+        page,
+        "function setup() { createCanvas(120, 80); }\nfunction draw() {}"
+    );
+    await expect(preview(page).locator("canvas")).toHaveAttribute(
+        "style",
+        /width: 120px/
+    );
     const frames = () =>
         preview(page)
             .locator("body")
@@ -172,7 +183,7 @@ test("pauses and resumes the sketch", async ({ page }) => {
 });
 
 test("goes to the line of a type error from canvas only", async ({ page }) => {
-    await openSketch(page, "Particle System");
+    await openSketch(page, "Grid pattern");
     await editor(page).click();
     await page.keyboard.press("End");
     await page.keyboard.type("\nconst oops: number = missing;\n");
@@ -192,7 +203,7 @@ test("goes to the line of a type error from canvas only", async ({ page }) => {
 });
 
 test("closes the editor's search with the mouse", async ({ page }) => {
-    await openSketch(page, "Particle System");
+    await openSketch(page, "Grid pattern");
     await editor(page).click();
     await page.keyboard.press("Control+F");
 
@@ -212,7 +223,7 @@ test("closes the editor's search with the mouse", async ({ page }) => {
 test("keeps showing an error thrown while the sketch loads", async ({
     page,
 }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     await replaceCode(
         page,
         "function setup() { createCanvas(120, 80); }\nmissing.call();"
@@ -249,36 +260,38 @@ test("backs up, clears and restores everything", async ({ page }) => {
     await page.getByLabel("Backup file").setInputFiles(backupPath);
     await page.getByRole("button", { name: "Replace everything" }).click();
     await expect(
-        page.getByRole("link", { name: "Bouncing Ball" })
+        page.getByRole("link", { name: "Noisy Waveform" })
     ).toBeVisible();
 });
 
 test("renames and deletes a sketch from the more menu", async ({ page }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitem", { name: "Rename sketch" }).click();
-    await page.getByRole("textbox", { name: "Name" }).fill("Bouncy");
+    await page.getByRole("textbox", { name: "Name" }).fill("Wavy");
     await page.getByRole("button", { name: "Rename" }).click();
-    await expect(page.getByRole("heading", { name: "Bouncy" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Wavy" })).toBeVisible();
 
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitem", { name: "Delete sketch" }).click();
     await page.getByRole("button", { name: "Delete sketch" }).click();
     await expect(page).toHaveURL(/\/projects$/);
     await expect(
-        page.getByRole("link", { name: "Particle System" })
+        page.getByRole("link", { name: "Grid pattern" })
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Bouncy" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Wavy" })).toHaveCount(0);
 });
 
 test("opens a sketch from the command palette", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.getByRole("link", { name: "Drawing App" })).toBeVisible();
+    await expect(
+        page.getByRole("link", { name: "Noisy Waveform" })
+    ).toBeVisible();
     await page.keyboard.press("ControlOrMeta+p");
-    await page.getByRole("combobox").fill("flock");
+    await page.getByRole("combobox").fill("grid");
     await page.keyboard.press("Enter");
     await expect(
-        page.getByRole("heading", { name: "Flocking Simulation" })
+        page.getByRole("heading", { name: "Grid pattern" })
     ).toBeVisible();
 });
 
@@ -287,7 +300,7 @@ test("leaves the editor its Ctrl+K chords", async ({ page }) => {
     await page.addInitScript(() => {
         Object.defineProperty(navigator, "platform", { value: "Win32" });
     });
-    await openSketch(page, "Particle System");
+    await openSketch(page, "Grid pattern");
     const folded = page.locator(".monaco-editor .inline-folded");
     const consoleButton = page.getByRole("button", {
         exact: true,
@@ -321,7 +334,7 @@ test("leaves the editor its Ctrl+K chords", async ({ page }) => {
 });
 
 test("stays usable while a sketch floods the console", async ({ page }) => {
-    await openSketch(page, "Bouncing Ball");
+    await openSketch(page, "Noisy Waveform");
     await editor(page).click();
     await page.keyboard.press("End");
     await page.keyboard.type(
@@ -337,20 +350,20 @@ test("imports between files in the preview, editor and export", async ({
     context,
     page,
 }, testInfo) => {
-    await openSketch(page, "Particle System");
+    await openSketch(page, "Grid pattern");
 
     await page.getByRole("button", { name: "New file" }).click();
     const files = page.getByRole("group", { name: "Files" });
     const newTab = files.getByRole("button", { name: /^sketch-2\.ts$/ });
     await expect(newTab).toHaveAttribute("aria-current", "true");
-    await expect(editor(page)).not.toContainText("Particle");
+    await expect(editor(page)).not.toContainText("gridPatternSketch");
     await replaceCode(
         page,
         "export const size: number = 120;\nexport class Box { width = size; }\nconst own = 1;\nexport default own;"
     );
 
     await files.getByRole("button", { name: /^sketch\.ts$/ }).click();
-    await expect(editor(page)).toContainText("Particle");
+    await expect(editor(page)).toContainText("gridPatternSketch");
     await replaceCode(
         page,
         'import own, { Box, size as renamed } from "./sketch-2";\nconst size: number = own + 79;\nfunction setup(): void { createCanvas(new Box().width, size); console.log("sizes", renamed, size); }'
@@ -389,7 +402,7 @@ test("imports between files in the preview, editor and export", async ({
 });
 
 test("goes to a definition in another file and back", async ({ page }) => {
-    await openSketch(page, "Particle System");
+    await openSketch(page, "Grid pattern");
     const files = page.getByRole("group", { name: "Files" });
     const sketchTab = files.getByRole("button", { name: /^sketch\.ts$/ });
     const helperTab = files.getByRole("button", { name: /^sketch-2\.ts$/ });
@@ -398,7 +411,7 @@ test("goes to a definition in another file and back", async ({ page }) => {
     await expect(helperTab).toHaveAttribute("aria-current", "true");
     await replaceCode(page, "export function boxSize() { return 120; }");
     await sketchTab.click();
-    await expect(editor(page)).toContainText("Particle");
+    await expect(editor(page)).toContainText("gridPatternSketch");
     await replaceCode(
         page,
         'import { boxSize } from "./sketch-2";\nfunction setup() { createCanvas(boxSize(), 80); }'
