@@ -15,6 +15,7 @@ describe("DemoFiles", () => {
         expect(sortBy(map(files, "name"))).toEqual([
             "noise-point.ts",
             "noisy-line.ts",
+            "point.ts",
             "quadrant.ts",
             "range.ts",
             "sketch.ts",
