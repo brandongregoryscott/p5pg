@@ -20,9 +20,14 @@ const DEMO_PROJECTS: SeedDemo[] = [
         name: "Noisy Waveform",
     },
     {
+        files: DemoFiles.collect("noisy-circle"),
+        id: "noisy-circle",
+        name: "Noisy Circle",
+    },
+    {
         files: DemoFiles.collect("grid-pattern"),
         id: "grid-pattern",
-        name: "Grid pattern",
+        name: "Grid Pattern",
     },
 ];
 
