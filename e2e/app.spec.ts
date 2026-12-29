@@ -66,6 +66,32 @@ test("loads the right code when moving between sketches", async ({ page }) => {
     await expect(editor(page)).not.toContainText("Bouncing Ball");
 });
 
+test("keeps each version's code when switching between them", async ({
+    page,
+}) => {
+    await openSketch(page, "Bouncing Ball");
+    await page.getByRole("button", { name: "Fork v1" }).click();
+    await page.getByRole("button", { name: "Create v2" }).click();
+    await expect(page).toHaveURL(/\/v2$/);
+    await expect(preview(page).locator("canvas")).toBeVisible();
+    await replaceCode(page, "function setup() {} // only in v2");
+    await expect(editor(page)).toContainText("only in v2");
+
+    await versions(page).getByRole("button", { name: /^v1/ }).click();
+    await expect(page).toHaveURL(/\/v1$/);
+    await expect(editor(page)).toContainText("Bouncing Ball");
+
+    await versions(page).getByRole("button", { name: /^v2/ }).click();
+    await expect(page).toHaveURL(/\/v2$/);
+    await expect(editor(page)).toContainText("only in v2");
+    await expect(editor(page)).not.toContainText("Bouncing Ball");
+
+    await versions(page).getByRole("button", { name: /^v1/ }).click();
+    await expect(page).toHaveURL(/\/v1$/);
+    await expect(editor(page)).toContainText("Bouncing Ball");
+    await expect(editor(page)).not.toContainText("only in v2");
+});
+
 test("keeps an edit made just before leaving", async ({ page }) => {
     await openSketch(page, "Drawing App");
     await editor(page).click();

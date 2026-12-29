@@ -18,6 +18,8 @@ type SketchEditorOptions = {
 class SketchEditor {
     #editor: Monaco.editor.IStandaloneCodeEditor;
 
+    #isLoadingFiles = false;
+
     #monaco: typeof Monaco;
 
     #opener: Monaco.IDisposable;
@@ -82,6 +84,12 @@ class SketchEditor {
         });
 
         this.#editor.onDidChangeModelContent(() => {
+            // Only edits are reported. Another version's files load before the
+            // store switches to it, so they would be saved over the old one's.
+            if (this.#isLoadingFiles) {
+                return;
+            }
+
             const { activeFileName: fileName } = this;
 
             if (fileName != null) {
@@ -159,7 +167,13 @@ class SketchEditor {
     }
 
     setFiles(files: EditorFile[]): void {
-        MonacoModels.sync(this.#monaco, files);
+        this.#isLoadingFiles = true;
+
+        try {
+            MonacoModels.sync(this.#monaco, files);
+        } finally {
+            this.#isLoadingFiles = false;
+        }
     }
 
     #revealPosition(position: Monaco.IPosition): void {

@@ -31,8 +31,8 @@ function useFileActions(projectId: string, versionId: string): FileActions {
     };
 
     const changeContent = (fileName: string, content: string) => {
-        // Monaco also reports a change while a version is loaded into it, when
-        // this render's files can be out of date.
+        // Edits can arrive faster than renders, so this render's files can be
+        // out of date.
         const file = useProjectStore
             .getState()
             .files.find((other) => other.name === fileName);
