@@ -459,6 +459,7 @@ const CONFIG = defineConfig([
         // keeps options like x1, y1, x2, y2 in their natural order.
         files: ["src/demos/**/*.ts"],
         rules: {
+            "id-length": "off",
             "collation/no-inline-export": "off",
             "perfectionist/sort-objects": "off",
         },
