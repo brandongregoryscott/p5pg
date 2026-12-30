@@ -1,8 +1,9 @@
-import { Box, Button, Heading, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Text } from "@chakra-ui/react";
 import { isEmpty } from "lodash-es";
 
 type EmptyStateProps = {
     onCreateProject: () => void;
+    onRestoreDemoSketches: () => void;
     query?: string;
 };
 
@@ -22,7 +23,16 @@ function EmptyState(props: EmptyStateProps) {
                     restore a backup from the header.
                 </Text>
             )}
-            <Button onClick={props.onCreateProject}>New sketch</Button>
+            <Flex gap={2}>
+                <Button onClick={props.onCreateProject}>New sketch</Button>
+                {isEmpty(query) && (
+                    <Button
+                        onClick={props.onRestoreDemoSketches}
+                        variant="outline">
+                        Restore demo sketches
+                    </Button>
+                )}
+            </Flex>
         </Box>
     );
 }

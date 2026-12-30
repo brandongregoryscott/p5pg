@@ -80,6 +80,11 @@ function ProjectsPage() {
 
     const handleOpenCreate = () => setOpenDialog("create");
 
+    const handleRestoreDemos = async () => {
+        await DatabaseService.seedProjects(DEMO_PROJECTS);
+        await router.invalidate();
+    };
+
     const handleOpenData = () => setOpenDialog("data");
 
     const handleOpenPalette = () => setOpenDialog("palette");
@@ -174,6 +179,7 @@ function ProjectsPage() {
                     {isEmpty(matches) ? (
                         <EmptyState
                             onCreateProject={handleOpenCreate}
+                            onRestoreDemoSketches={handleRestoreDemos}
                             query={trimmedQuery}
                         />
                     ) : (
