@@ -30,6 +30,11 @@ const DEMO_PROJECTS: SeedDemo[] = [
         name: "Grid Pattern",
     },
     {
+        files: DemoFiles.collect("joy-division"),
+        id: "joy-division",
+        name: "Joy Division",
+    },
+    {
         files: DemoFiles.collect("circle-takes-the-square"),
         id: "circle-takes-the-square",
         name: "Circle Takes the Square",
