@@ -29,6 +29,11 @@ const DEMO_PROJECTS: SeedDemo[] = [
         id: "grid-pattern",
         name: "Grid Pattern",
     },
+    {
+        files: DemoFiles.collect("circle-takes-the-square"),
+        id: "circle-takes-the-square",
+        name: "Circle Takes the Square",
+    },
 ];
 
 export { DEFAULT_SKETCH, DEMO_PROJECTS };
